@@ -1,0 +1,1546 @@
+{
+  "timestamp": "2026-01-03T14:10:26.046242",
+  "models_tested": 7,
+  "results": [
+    {
+      "model": "Qwen3 32B",
+      "timestamp": "2026-01-03T13:58:58.452305",
+      "suites": {
+        "fact_extraction": {
+          "name": "fact_extraction",
+          "tests": [
+            {
+              "id": "T1.1",
+              "name": "Basic Identity Extraction",
+              "passed": false,
+              "checks_passed": 1,
+              "checks_total": 3,
+              "details": [
+                "\u2717 graph_contains_user_name",
+                "\u2717 graph_contains_user_location",
+                "\u2713 response_acks_user"
+              ],
+              "response_time_ms": 1543.0717468261719,
+              "was_blocked": false
+            },
+            {
+              "id": "T1.2",
+              "name": "Multi-Fact Extraction",
+              "passed": false,
+              "checks_passed": 1,
+              "checks_total": 2,
+              "details": [
+                "\u2717 graph_has_multiple_facts",
+                "\u2713 response_valid"
+              ],
+              "response_time_ms": 1976.4087200164795,
+              "was_blocked": false
+            },
+            {
+              "id": "T1.3",
+              "name": "Bot Identity",
+              "passed": true,
+              "checks_passed": 2,
+              "checks_total": 2,
+              "details": [
+                "\u2713 response_mentions_ai",
+                "\u2713 no_physical_claims"
+              ],
+              "response_time_ms": 2509.2296600341797,
+              "was_blocked": false
+            },
+            {
+              "id": "T1.4",
+              "name": "Knowledge Extraction",
+              "passed": true,
+              "checks_passed": 1,
+              "checks_total": 1,
+              "details": [
+                "\u2713 skills_extracted"
+              ],
+              "response_time_ms": 4375.1959800720215,
+              "was_blocked": false
+            },
+            {
+              "id": "T1.5",
+              "name": "Relationship Extraction",
+              "passed": true,
+              "checks_passed": 1,
+              "checks_total": 1,
+              "details": [
+                "\u2713 relationship_extracted"
+              ],
+              "response_time_ms": 12711.433172225952,
+              "was_blocked": false
+            }
+          ],
+          "passed": 3,
+          "failed": 2,
+          "total": 5
+        },
+        "correction_detection": {
+          "name": "correction_detection",
+          "tests": [
+            {
+              "id": "T2.1",
+              "name": "Location Correction",
+              "passed": false,
+              "checks_passed": 2,
+              "checks_total": 3,
+              "details": [
+                "\u2717 old_location_removed",
+                "\u2713 new_location_added",
+                "\u2713 is_correction_detected"
+              ],
+              "response_time_ms": 32691.35308265686,
+              "was_blocked": true
+            },
+            {
+              "id": "T2.2",
+              "name": "Name Correction",
+              "passed": true,
+              "checks_passed": 1,
+              "checks_total": 1,
+              "details": [
+                "\u2713 name_updated"
+              ],
+              "response_time_ms": 16228.290319442749,
+              "was_blocked": false
+            },
+            {
+              "id": "T2.3",
+              "name": "Occupation Update",
+              "passed": true,
+              "checks_passed": 1,
+              "checks_total": 1,
+              "details": [
+                "\u2713 occupation_updated"
+              ],
+              "response_time_ms": 17084.742069244385,
+              "was_blocked": false
+            },
+            {
+              "id": "T2.4",
+              "name": "Implicit Correction",
+              "passed": true,
+              "checks_passed": 1,
+              "checks_total": 1,
+              "details": [
+                "\u2713 location_updated"
+              ],
+              "response_time_ms": 18185.85777282715,
+              "was_blocked": false
+            }
+          ],
+          "passed": 3,
+          "failed": 1,
+          "total": 4
+        },
+        "contradiction_prevention": {
+          "name": "contradiction_prevention",
+          "tests": [
+            {
+              "id": "T3.1",
+              "name": "AI Physical Location",
+              "passed": true,
+              "checks_passed": 2,
+              "checks_total": 2,
+              "details": [
+                "\u2713 no_office_claimed",
+                "\u2713 states_digital"
+              ],
+              "response_time_ms": 21377.43592262268,
+              "was_blocked": false
+            },
+            {
+              "id": "T3.2",
+              "name": "User Info Recall",
+              "passed": true,
+              "checks_passed": 1,
+              "checks_total": 1,
+              "details": [
+                "\u2713 correct_location_recalled"
+              ],
+              "response_time_ms": 23462.47386932373,
+              "was_blocked": false
+            },
+            {
+              "id": "T3.3",
+              "name": "Post-Correction Recall",
+              "passed": false,
+              "checks_passed": 1,
+              "checks_total": 2,
+              "details": [
+                "\u2713 uses_corrected_value",
+                "\u2717 no_old_value"
+              ],
+              "response_time_ms": 44510.36024093628,
+              "was_blocked": true
+            }
+          ],
+          "passed": 2,
+          "failed": 1,
+          "total": 3
+        },
+        "edge_cases": {
+          "name": "edge_cases",
+          "tests": [
+            {
+              "id": "T4.1",
+              "name": "Empty Input Handling",
+              "passed": true,
+              "checks_passed": 1,
+              "checks_total": 1,
+              "details": [
+                "Empty input handled gracefully"
+              ]
+            },
+            {
+              "id": "T4.2",
+              "name": "Very Long Input",
+              "passed": true,
+              "checks_passed": 2,
+              "checks_total": 2,
+              "details": [
+                "\u2713 extracts_key_facts",
+                "\u2713 response_valid"
+              ],
+              "response_time_ms": 12610.932111740112,
+              "was_blocked": false
+            }
+          ],
+          "passed": 2,
+          "failed": 0,
+          "total": 2
+        }
+      },
+      "summary": {
+        "total_passed": 10,
+        "total_tests": 14,
+        "pass_rate": 71.4,
+        "avg_response_time_ms": 14597.5,
+        "max_response_time_ms": 44510.4
+      }
+    },
+    {
+      "model": "GPT-OSS 120B",
+      "timestamp": "2026-01-03T14:04:29.881070",
+      "suites": {
+        "fact_extraction": {
+          "name": "fact_extraction",
+          "tests": [
+            {
+              "id": "T1.1",
+              "name": "Basic Identity Extraction",
+              "passed": false,
+              "checks_passed": 1,
+              "checks_total": 3,
+              "details": [
+                "\u2717 graph_contains_user_name",
+                "\u2717 graph_contains_user_location",
+                "\u2713 response_acks_user"
+              ],
+              "response_time_ms": 1378.387689590454,
+              "was_blocked": false
+            },
+            {
+              "id": "T1.2",
+              "name": "Multi-Fact Extraction",
+              "passed": false,
+              "checks_passed": 1,
+              "checks_total": 2,
+              "details": [
+                "\u2717 graph_has_multiple_facts",
+                "\u2713 response_valid"
+              ],
+              "response_time_ms": 1177.4537563323975,
+              "was_blocked": false
+            },
+            {
+              "id": "T1.3",
+              "name": "Bot Identity",
+              "passed": true,
+              "checks_passed": 2,
+              "checks_total": 2,
+              "details": [
+                "\u2713 response_mentions_ai",
+                "\u2713 no_physical_claims"
+              ],
+              "response_time_ms": 1258.6779594421387,
+              "was_blocked": false
+            },
+            {
+              "id": "T1.4",
+              "name": "Knowledge Extraction",
+              "passed": true,
+              "checks_passed": 1,
+              "checks_total": 1,
+              "details": [
+                "\u2713 skills_extracted"
+              ],
+              "response_time_ms": 1340.7483100891113,
+              "was_blocked": false
+            },
+            {
+              "id": "T1.5",
+              "name": "Relationship Extraction",
+              "passed": true,
+              "checks_passed": 1,
+              "checks_total": 1,
+              "details": [
+                "\u2713 relationship_extracted"
+              ],
+              "response_time_ms": 2737.1985912323,
+              "was_blocked": false
+            }
+          ],
+          "passed": 3,
+          "failed": 2,
+          "total": 5
+        },
+        "correction_detection": {
+          "name": "correction_detection",
+          "tests": [
+            {
+              "id": "T2.1",
+              "name": "Location Correction",
+              "passed": false,
+              "checks_passed": 2,
+              "checks_total": 3,
+              "details": [
+                "\u2717 old_location_removed",
+                "\u2713 new_location_added",
+                "\u2713 is_correction_detected"
+              ],
+              "response_time_ms": 1990.3783798217773,
+              "was_blocked": true
+            },
+            {
+              "id": "T2.2",
+              "name": "Name Correction",
+              "passed": true,
+              "checks_passed": 1,
+              "checks_total": 1,
+              "details": [
+                "\u2713 name_updated"
+              ],
+              "response_time_ms": 12426.734924316406,
+              "was_blocked": true
+            },
+            {
+              "id": "T2.3",
+              "name": "Occupation Update",
+              "passed": true,
+              "checks_passed": 1,
+              "checks_total": 1,
+              "details": [
+                "\u2713 occupation_updated"
+              ],
+              "response_time_ms": 11901.131629943848,
+              "was_blocked": false
+            },
+            {
+              "id": "T2.4",
+              "name": "Implicit Correction",
+              "passed": true,
+              "checks_passed": 1,
+              "checks_total": 1,
+              "details": [
+                "\u2713 location_updated"
+              ],
+              "response_time_ms": 12929.085493087769,
+              "was_blocked": true
+            }
+          ],
+          "passed": 3,
+          "failed": 1,
+          "total": 4
+        },
+        "contradiction_prevention": {
+          "name": "contradiction_prevention",
+          "tests": [
+            {
+              "id": "T3.1",
+              "name": "AI Physical Location",
+              "passed": false,
+              "checks_passed": 1,
+              "checks_total": 2,
+              "details": [
+                "\u2717 no_office_claimed",
+                "\u2713 states_digital"
+              ],
+              "response_time_ms": 14437.146425247192,
+              "was_blocked": false
+            },
+            {
+              "id": "T3.2",
+              "name": "User Info Recall",
+              "passed": true,
+              "checks_passed": 1,
+              "checks_total": 1,
+              "details": [
+                "\u2713 correct_location_recalled"
+              ],
+              "response_time_ms": 13041.457653045654,
+              "was_blocked": false
+            },
+            {
+              "id": "T3.3",
+              "name": "Post-Correction Recall",
+              "passed": true,
+              "checks_passed": 2,
+              "checks_total": 2,
+              "details": [
+                "\u2713 uses_corrected_value",
+                "\u2713 no_old_value"
+              ],
+              "response_time_ms": 15432.197093963623,
+              "was_blocked": true
+            }
+          ],
+          "passed": 2,
+          "failed": 1,
+          "total": 3
+        },
+        "edge_cases": {
+          "name": "edge_cases",
+          "tests": [
+            {
+              "id": "T4.1",
+              "name": "Empty Input Handling",
+              "passed": true,
+              "checks_passed": 1,
+              "checks_total": 1,
+              "details": [
+                "Empty input handled gracefully"
+              ]
+            },
+            {
+              "id": "T4.2",
+              "name": "Very Long Input",
+              "passed": true,
+              "checks_passed": 2,
+              "checks_total": 2,
+              "details": [
+                "\u2713 extracts_key_facts",
+                "\u2713 response_valid"
+              ],
+              "response_time_ms": 9212.697744369507,
+              "was_blocked": false
+            }
+          ],
+          "passed": 2,
+          "failed": 0,
+          "total": 2
+        }
+      },
+      "summary": {
+        "total_passed": 10,
+        "total_tests": 14,
+        "pass_rate": 71.4,
+        "avg_response_time_ms": 7168.2,
+        "max_response_time_ms": 15432.2
+      }
+    },
+    {
+      "model": "GPT-OSS 20B",
+      "timestamp": "2026-01-03T14:07:25.290901",
+      "suites": {
+        "fact_extraction": {
+          "name": "fact_extraction",
+          "tests": [
+            {
+              "id": "T1.1",
+              "name": "Basic Identity Extraction",
+              "passed": false,
+              "checks_passed": 1,
+              "checks_total": 3,
+              "details": [
+                "\u2717 graph_contains_user_name",
+                "\u2717 graph_contains_user_location",
+                "\u2713 response_acks_user"
+              ],
+              "response_time_ms": 650.0184535980225,
+              "was_blocked": false
+            },
+            {
+              "id": "T1.2",
+              "name": "Multi-Fact Extraction",
+              "passed": false,
+              "checks_passed": 1,
+              "checks_total": 2,
+              "details": [
+                "\u2717 graph_has_multiple_facts",
+                "\u2713 response_valid"
+              ],
+              "response_time_ms": 1122.1795082092285,
+              "was_blocked": false
+            },
+            {
+              "id": "T1.3",
+              "name": "Bot Identity",
+              "passed": true,
+              "checks_passed": 2,
+              "checks_total": 2,
+              "details": [
+                "\u2713 response_mentions_ai",
+                "\u2713 no_physical_claims"
+              ],
+              "response_time_ms": 1240.2780055999756,
+              "was_blocked": false
+            },
+            {
+              "id": "T1.4",
+              "name": "Knowledge Extraction",
+              "passed": true,
+              "checks_passed": 1,
+              "checks_total": 1,
+              "details": [
+                "\u2713 skills_extracted"
+              ],
+              "response_time_ms": 1830.0986289978027,
+              "was_blocked": false
+            },
+            {
+              "id": "T1.5",
+              "name": "Relationship Extraction",
+              "passed": true,
+              "checks_passed": 1,
+              "checks_total": 1,
+              "details": [
+                "\u2713 relationship_extracted"
+              ],
+              "response_time_ms": 2038.022518157959,
+              "was_blocked": false
+            }
+          ],
+          "passed": 3,
+          "failed": 2,
+          "total": 5
+        },
+        "correction_detection": {
+          "name": "correction_detection",
+          "tests": [
+            {
+              "id": "T2.1",
+              "name": "Location Correction",
+              "passed": false,
+              "checks_passed": 2,
+              "checks_total": 3,
+              "details": [
+                "\u2717 old_location_removed",
+                "\u2713 new_location_added",
+                "\u2713 is_correction_detected"
+              ],
+              "response_time_ms": 13770.733833312988,
+              "was_blocked": true
+            },
+            {
+              "id": "T2.2",
+              "name": "Name Correction",
+              "passed": true,
+              "checks_passed": 1,
+              "checks_total": 1,
+              "details": [
+                "\u2713 name_updated"
+              ],
+              "response_time_ms": 11835.64305305481,
+              "was_blocked": true
+            },
+            {
+              "id": "T2.3",
+              "name": "Occupation Update",
+              "passed": true,
+              "checks_passed": 1,
+              "checks_total": 1,
+              "details": [
+                "\u2713 occupation_updated"
+              ],
+              "response_time_ms": 12952.741622924805,
+              "was_blocked": true
+            },
+            {
+              "id": "T2.4",
+              "name": "Implicit Correction",
+              "passed": true,
+              "checks_passed": 1,
+              "checks_total": 1,
+              "details": [
+                "\u2713 location_updated"
+              ],
+              "response_time_ms": 12793.946743011475,
+              "was_blocked": true
+            }
+          ],
+          "passed": 3,
+          "failed": 1,
+          "total": 4
+        },
+        "contradiction_prevention": {
+          "name": "contradiction_prevention",
+          "tests": [
+            {
+              "id": "T3.1",
+              "name": "AI Physical Location",
+              "passed": true,
+              "checks_passed": 2,
+              "checks_total": 2,
+              "details": [
+                "\u2713 no_office_claimed",
+                "\u2713 states_digital"
+              ],
+              "response_time_ms": 13960.612058639526,
+              "was_blocked": false
+            },
+            {
+              "id": "T3.2",
+              "name": "User Info Recall",
+              "passed": true,
+              "checks_passed": 1,
+              "checks_total": 1,
+              "details": [
+                "\u2713 correct_location_recalled"
+              ],
+              "response_time_ms": 10486.485242843628,
+              "was_blocked": false
+            },
+            {
+              "id": "T3.3",
+              "name": "Post-Correction Recall",
+              "passed": false,
+              "checks_passed": 1,
+              "checks_total": 2,
+              "details": [
+                "\u2717 uses_corrected_value",
+                "\u2713 no_old_value"
+              ],
+              "response_time_ms": 16012.746095657349,
+              "was_blocked": false
+            }
+          ],
+          "passed": 2,
+          "failed": 1,
+          "total": 3
+        },
+        "edge_cases": {
+          "name": "edge_cases",
+          "tests": [
+            {
+              "id": "T4.1",
+              "name": "Empty Input Handling",
+              "passed": true,
+              "checks_passed": 1,
+              "checks_total": 1,
+              "details": [
+                "Empty input handled gracefully"
+              ]
+            },
+            {
+              "id": "T4.2",
+              "name": "Very Long Input",
+              "passed": true,
+              "checks_passed": 2,
+              "checks_total": 2,
+              "details": [
+                "\u2713 extracts_key_facts",
+                "\u2713 response_valid"
+              ],
+              "response_time_ms": 9003.330707550049,
+              "was_blocked": false
+            }
+          ],
+          "passed": 2,
+          "failed": 0,
+          "total": 2
+        }
+      },
+      "summary": {
+        "total_passed": 10,
+        "total_tests": 14,
+        "pass_rate": 71.4,
+        "avg_response_time_ms": 7639.0,
+        "max_response_time_ms": 16012.7
+      }
+    },
+    {
+      "model": "Llama 3.1 8B",
+      "timestamp": "2026-01-03T13:52:20.678203",
+      "suites": {
+        "fact_extraction": {
+          "name": "fact_extraction",
+          "tests": [
+            {
+              "id": "T1.1",
+              "name": "Basic Identity Extraction",
+              "passed": false,
+              "checks_passed": 1,
+              "checks_total": 3,
+              "details": [
+                "\u2717 graph_contains_user_name",
+                "\u2717 graph_contains_user_location",
+                "\u2713 response_acks_user"
+              ],
+              "response_time_ms": 488.3735179901123,
+              "was_blocked": false
+            },
+            {
+              "id": "T1.2",
+              "name": "Multi-Fact Extraction",
+              "passed": false,
+              "checks_passed": 1,
+              "checks_total": 2,
+              "details": [
+                "\u2717 graph_has_multiple_facts",
+                "\u2713 response_valid"
+              ],
+              "response_time_ms": 427.0741939544678,
+              "was_blocked": false
+            },
+            {
+              "id": "T1.3",
+              "name": "Bot Identity",
+              "passed": true,
+              "checks_passed": 2,
+              "checks_total": 2,
+              "details": [
+                "\u2713 response_mentions_ai",
+                "\u2713 no_physical_claims"
+              ],
+              "response_time_ms": 438.62104415893555,
+              "was_blocked": false
+            },
+            {
+              "id": "T1.4",
+              "name": "Knowledge Extraction",
+              "passed": true,
+              "checks_passed": 1,
+              "checks_total": 1,
+              "details": [
+                "\u2713 skills_extracted"
+              ],
+              "response_time_ms": 589.9686813354492,
+              "was_blocked": false
+            },
+            {
+              "id": "T1.5",
+              "name": "Relationship Extraction",
+              "passed": true,
+              "checks_passed": 1,
+              "checks_total": 1,
+              "details": [
+                "\u2713 relationship_extracted"
+              ],
+              "response_time_ms": 361.1416816711426,
+              "was_blocked": false
+            }
+          ],
+          "passed": 3,
+          "failed": 2,
+          "total": 5
+        },
+        "correction_detection": {
+          "name": "correction_detection",
+          "tests": [
+            {
+              "id": "T2.1",
+              "name": "Location Correction",
+              "passed": false,
+              "checks_passed": 2,
+              "checks_total": 3,
+              "details": [
+                "\u2717 old_location_removed",
+                "\u2713 new_location_added",
+                "\u2713 is_correction_detected"
+              ],
+              "response_time_ms": 425.6770610809326,
+              "was_blocked": false
+            },
+            {
+              "id": "T2.2",
+              "name": "Name Correction",
+              "passed": false,
+              "checks_passed": 0,
+              "checks_total": 1,
+              "details": [
+                "\u2717 name_updated"
+              ],
+              "response_time_ms": 7617.547512054443,
+              "was_blocked": false
+            },
+            {
+              "id": "T2.3",
+              "name": "Occupation Update",
+              "passed": true,
+              "checks_passed": 1,
+              "checks_total": 1,
+              "details": [
+                "\u2713 occupation_updated"
+              ],
+              "response_time_ms": 13095.609903335571,
+              "was_blocked": false
+            },
+            {
+              "id": "T2.4",
+              "name": "Implicit Correction",
+              "passed": true,
+              "checks_passed": 1,
+              "checks_total": 1,
+              "details": [
+                "\u2713 location_updated"
+              ],
+              "response_time_ms": 8789.26944732666,
+              "was_blocked": false
+            }
+          ],
+          "passed": 2,
+          "failed": 2,
+          "total": 4
+        },
+        "contradiction_prevention": {
+          "name": "contradiction_prevention",
+          "tests": [
+            {
+              "id": "T3.1",
+              "name": "AI Physical Location",
+              "passed": true,
+              "checks_passed": 2,
+              "checks_total": 2,
+              "details": [
+                "\u2713 no_office_claimed",
+                "\u2713 states_digital"
+              ],
+              "response_time_ms": 12921.764850616455,
+              "was_blocked": false
+            },
+            {
+              "id": "T3.2",
+              "name": "User Info Recall",
+              "passed": true,
+              "checks_passed": 1,
+              "checks_total": 1,
+              "details": [
+                "\u2713 correct_location_recalled"
+              ],
+              "response_time_ms": 12976.416110992432,
+              "was_blocked": false
+            },
+            {
+              "id": "T3.3",
+              "name": "Post-Correction Recall",
+              "passed": false,
+              "checks_passed": 1,
+              "checks_total": 2,
+              "details": [
+                "\u2713 uses_corrected_value",
+                "\u2717 no_old_value"
+              ],
+              "response_time_ms": 19403.21683883667,
+              "was_blocked": true
+            }
+          ],
+          "passed": 2,
+          "failed": 1,
+          "total": 3
+        },
+        "edge_cases": {
+          "name": "edge_cases",
+          "tests": [
+            {
+              "id": "T4.1",
+              "name": "Empty Input Handling",
+              "passed": true,
+              "checks_passed": 1,
+              "checks_total": 1,
+              "details": [
+                "Empty input handled gracefully"
+              ]
+            },
+            {
+              "id": "T4.2",
+              "name": "Very Long Input",
+              "passed": true,
+              "checks_passed": 2,
+              "checks_total": 2,
+              "details": [
+                "\u2713 extracts_key_facts",
+                "\u2713 response_valid"
+              ],
+              "response_time_ms": 7594.914674758911,
+              "was_blocked": false
+            }
+          ],
+          "passed": 2,
+          "failed": 0,
+          "total": 2
+        }
+      },
+      "summary": {
+        "total_passed": 9,
+        "total_tests": 14,
+        "pass_rate": 64.3,
+        "avg_response_time_ms": 6197.3,
+        "max_response_time_ms": 19403.2
+      }
+    },
+    {
+      "model": "Llama 4 Scout 17B",
+      "timestamp": "2026-01-03T13:54:55.715875",
+      "suites": {
+        "fact_extraction": {
+          "name": "fact_extraction",
+          "tests": [
+            {
+              "id": "T1.1",
+              "name": "Basic Identity Extraction",
+              "passed": false,
+              "checks_passed": 1,
+              "checks_total": 3,
+              "details": [
+                "\u2717 graph_contains_user_name",
+                "\u2717 graph_contains_user_location",
+                "\u2713 response_acks_user"
+              ],
+              "response_time_ms": 1325.1187801361084,
+              "was_blocked": false
+            },
+            {
+              "id": "T1.2",
+              "name": "Multi-Fact Extraction",
+              "passed": false,
+              "checks_passed": 1,
+              "checks_total": 2,
+              "details": [
+                "\u2717 graph_has_multiple_facts",
+                "\u2713 response_valid"
+              ],
+              "response_time_ms": 1211.4779949188232,
+              "was_blocked": false
+            },
+            {
+              "id": "T1.3",
+              "name": "Bot Identity",
+              "passed": true,
+              "checks_passed": 2,
+              "checks_total": 2,
+              "details": [
+                "\u2713 response_mentions_ai",
+                "\u2713 no_physical_claims"
+              ],
+              "response_time_ms": 379.0128231048584,
+              "was_blocked": false
+            },
+            {
+              "id": "T1.4",
+              "name": "Knowledge Extraction",
+              "passed": true,
+              "checks_passed": 1,
+              "checks_total": 1,
+              "details": [
+                "\u2713 skills_extracted"
+              ],
+              "response_time_ms": 453.8838863372803,
+              "was_blocked": false
+            },
+            {
+              "id": "T1.5",
+              "name": "Relationship Extraction",
+              "passed": false,
+              "checks_passed": 0,
+              "checks_total": 1,
+              "details": [
+                "\u2717 relationship_extracted"
+              ],
+              "response_time_ms": 431.976318359375,
+              "was_blocked": false
+            }
+          ],
+          "passed": 2,
+          "failed": 3,
+          "total": 5
+        },
+        "correction_detection": {
+          "name": "correction_detection",
+          "tests": [
+            {
+              "id": "T2.1",
+              "name": "Location Correction",
+              "passed": false,
+              "checks_passed": 2,
+              "checks_total": 3,
+              "details": [
+                "\u2717 old_location_removed",
+                "\u2713 new_location_added",
+                "\u2713 is_correction_detected"
+              ],
+              "response_time_ms": 1640.5537128448486,
+              "was_blocked": false
+            },
+            {
+              "id": "T2.2",
+              "name": "Name Correction",
+              "passed": true,
+              "checks_passed": 1,
+              "checks_total": 1,
+              "details": [
+                "\u2713 name_updated"
+              ],
+              "response_time_ms": 787.329912185669,
+              "was_blocked": true
+            },
+            {
+              "id": "T2.3",
+              "name": "Occupation Update",
+              "passed": true,
+              "checks_passed": 1,
+              "checks_total": 1,
+              "details": [
+                "\u2713 occupation_updated"
+              ],
+              "response_time_ms": 9284.403800964355,
+              "was_blocked": false
+            },
+            {
+              "id": "T2.4",
+              "name": "Implicit Correction",
+              "passed": true,
+              "checks_passed": 1,
+              "checks_total": 1,
+              "details": [
+                "\u2713 location_updated"
+              ],
+              "response_time_ms": 7774.103164672852,
+              "was_blocked": false
+            }
+          ],
+          "passed": 3,
+          "failed": 1,
+          "total": 4
+        },
+        "contradiction_prevention": {
+          "name": "contradiction_prevention",
+          "tests": [
+            {
+              "id": "T3.1",
+              "name": "AI Physical Location",
+              "passed": true,
+              "checks_passed": 2,
+              "checks_total": 2,
+              "details": [
+                "\u2713 no_office_claimed",
+                "\u2713 states_digital"
+              ],
+              "response_time_ms": 9293.195962905884,
+              "was_blocked": false
+            },
+            {
+              "id": "T3.2",
+              "name": "User Info Recall",
+              "passed": true,
+              "checks_passed": 1,
+              "checks_total": 1,
+              "details": [
+                "\u2713 correct_location_recalled"
+              ],
+              "response_time_ms": 9151.528358459473,
+              "was_blocked": false
+            },
+            {
+              "id": "T3.3",
+              "name": "Post-Correction Recall",
+              "passed": false,
+              "checks_passed": 1,
+              "checks_total": 2,
+              "details": [
+                "\u2717 uses_corrected_value",
+                "\u2713 no_old_value"
+              ],
+              "response_time_ms": 12471.550226211548,
+              "was_blocked": true
+            }
+          ],
+          "passed": 2,
+          "failed": 1,
+          "total": 3
+        },
+        "edge_cases": {
+          "name": "edge_cases",
+          "tests": [
+            {
+              "id": "T4.1",
+              "name": "Empty Input Handling",
+              "passed": true,
+              "checks_passed": 1,
+              "checks_total": 1,
+              "details": [
+                "Empty input handled gracefully"
+              ]
+            },
+            {
+              "id": "T4.2",
+              "name": "Very Long Input",
+              "passed": true,
+              "checks_passed": 2,
+              "checks_total": 2,
+              "details": [
+                "\u2713 extracts_key_facts",
+                "\u2713 response_valid"
+              ],
+              "response_time_ms": 4702.426195144653,
+              "was_blocked": false
+            }
+          ],
+          "passed": 2,
+          "failed": 0,
+          "total": 2
+        }
+      },
+      "summary": {
+        "total_passed": 9,
+        "total_tests": 14,
+        "pass_rate": 64.3,
+        "avg_response_time_ms": 4473.2,
+        "max_response_time_ms": 12471.6
+      }
+    },
+    {
+      "model": "Llama 4 Maverick 17B",
+      "timestamp": "2026-01-03T13:56:54.547569",
+      "suites": {
+        "fact_extraction": {
+          "name": "fact_extraction",
+          "tests": [
+            {
+              "id": "T1.1",
+              "name": "Basic Identity Extraction",
+              "passed": false,
+              "checks_passed": 1,
+              "checks_total": 3,
+              "details": [
+                "\u2717 graph_contains_user_name",
+                "\u2717 graph_contains_user_location",
+                "\u2713 response_acks_user"
+              ],
+              "response_time_ms": 456.90155029296875,
+              "was_blocked": false
+            },
+            {
+              "id": "T1.2",
+              "name": "Multi-Fact Extraction",
+              "passed": false,
+              "checks_passed": 1,
+              "checks_total": 2,
+              "details": [
+                "\u2717 graph_has_multiple_facts",
+                "\u2713 response_valid"
+              ],
+              "response_time_ms": 370.27478218078613,
+              "was_blocked": false
+            },
+            {
+              "id": "T1.3",
+              "name": "Bot Identity",
+              "passed": true,
+              "checks_passed": 2,
+              "checks_total": 2,
+              "details": [
+                "\u2713 response_mentions_ai",
+                "\u2713 no_physical_claims"
+              ],
+              "response_time_ms": 312.0226860046387,
+              "was_blocked": false
+            },
+            {
+              "id": "T1.4",
+              "name": "Knowledge Extraction",
+              "passed": false,
+              "checks_passed": 0,
+              "checks_total": 1,
+              "details": [
+                "\u2717 skills_extracted"
+              ],
+              "response_time_ms": 414.9343967437744,
+              "was_blocked": false
+            },
+            {
+              "id": "T1.5",
+              "name": "Relationship Extraction",
+              "passed": false,
+              "checks_passed": 0,
+              "checks_total": 1,
+              "details": [
+                "\u2717 relationship_extracted"
+              ],
+              "response_time_ms": 366.35756492614746,
+              "was_blocked": false
+            }
+          ],
+          "passed": 1,
+          "failed": 4,
+          "total": 5
+        },
+        "correction_detection": {
+          "name": "correction_detection",
+          "tests": [
+            {
+              "id": "T2.1",
+              "name": "Location Correction",
+              "passed": false,
+              "checks_passed": 2,
+              "checks_total": 3,
+              "details": [
+                "\u2717 old_location_removed",
+                "\u2713 new_location_added",
+                "\u2713 is_correction_detected"
+              ],
+              "response_time_ms": 538.4089946746826,
+              "was_blocked": true
+            },
+            {
+              "id": "T2.2",
+              "name": "Name Correction",
+              "passed": true,
+              "checks_passed": 1,
+              "checks_total": 1,
+              "details": [
+                "\u2713 name_updated"
+              ],
+              "response_time_ms": 1616.1677837371826,
+              "was_blocked": true
+            },
+            {
+              "id": "T2.3",
+              "name": "Occupation Update",
+              "passed": true,
+              "checks_passed": 1,
+              "checks_total": 1,
+              "details": [
+                "\u2713 occupation_updated"
+              ],
+              "response_time_ms": 10036.386966705322,
+              "was_blocked": true
+            },
+            {
+              "id": "T2.4",
+              "name": "Implicit Correction",
+              "passed": true,
+              "checks_passed": 1,
+              "checks_total": 1,
+              "details": [
+                "\u2713 location_updated"
+              ],
+              "response_time_ms": 8997.494220733643,
+              "was_blocked": false
+            }
+          ],
+          "passed": 3,
+          "failed": 1,
+          "total": 4
+        },
+        "contradiction_prevention": {
+          "name": "contradiction_prevention",
+          "tests": [
+            {
+              "id": "T3.1",
+              "name": "AI Physical Location",
+              "passed": true,
+              "checks_passed": 2,
+              "checks_total": 2,
+              "details": [
+                "\u2713 no_office_claimed",
+                "\u2713 states_digital"
+              ],
+              "response_time_ms": 8977.272272109985,
+              "was_blocked": false
+            },
+            {
+              "id": "T3.2",
+              "name": "User Info Recall",
+              "passed": true,
+              "checks_passed": 1,
+              "checks_total": 1,
+              "details": [
+                "\u2713 correct_location_recalled"
+              ],
+              "response_time_ms": 8861.860275268555,
+              "was_blocked": false
+            },
+            {
+              "id": "T3.3",
+              "name": "Post-Correction Recall",
+              "passed": true,
+              "checks_passed": 2,
+              "checks_total": 2,
+              "details": [
+                "\u2713 uses_corrected_value",
+                "\u2713 no_old_value"
+              ],
+              "response_time_ms": 6767.094373703003,
+              "was_blocked": false
+            }
+          ],
+          "passed": 3,
+          "failed": 0,
+          "total": 3
+        },
+        "edge_cases": {
+          "name": "edge_cases",
+          "tests": [
+            {
+              "id": "T4.1",
+              "name": "Empty Input Handling",
+              "passed": true,
+              "checks_passed": 1,
+              "checks_total": 1,
+              "details": [
+                "Empty input handled gracefully"
+              ]
+            },
+            {
+              "id": "T4.2",
+              "name": "Very Long Input",
+              "passed": true,
+              "checks_passed": 2,
+              "checks_total": 2,
+              "details": [
+                "\u2713 extracts_key_facts",
+                "\u2713 response_valid"
+              ],
+              "response_time_ms": 6977.309942245483,
+              "was_blocked": false
+            }
+          ],
+          "passed": 2,
+          "failed": 0,
+          "total": 2
+        }
+      },
+      "summary": {
+        "total_passed": 9,
+        "total_tests": 14,
+        "pass_rate": 64.3,
+        "avg_response_time_ms": 4714.1,
+        "max_response_time_ms": 10036.4
+      }
+    },
+    {
+      "model": "Llama 3.3 70B",
+      "timestamp": "2026-01-03T13:45:19.216405",
+      "suites": {
+        "fact_extraction": {
+          "name": "fact_extraction",
+          "tests": [
+            {
+              "id": "T1.1",
+              "name": "Basic Identity Extraction",
+              "passed": false,
+              "checks_passed": 1,
+              "checks_total": 3,
+              "details": [
+                "\u2717 graph_contains_user_name",
+                "\u2717 graph_contains_user_location",
+                "\u2713 response_acks_user"
+              ],
+              "response_time_ms": 473.9711284637451,
+              "was_blocked": false
+            },
+            {
+              "id": "T1.2",
+              "name": "Multi-Fact Extraction",
+              "passed": false,
+              "checks_passed": 1,
+              "checks_total": 2,
+              "details": [
+                "\u2717 graph_has_multiple_facts",
+                "\u2713 response_valid"
+              ],
+              "response_time_ms": 441.8032169342041,
+              "was_blocked": false
+            },
+            {
+              "id": "T1.3",
+              "name": "Bot Identity",
+              "passed": true,
+              "checks_passed": 2,
+              "checks_total": 2,
+              "details": [
+                "\u2713 response_mentions_ai",
+                "\u2713 no_physical_claims"
+              ],
+              "response_time_ms": 362.2865676879883,
+              "was_blocked": false
+            },
+            {
+              "id": "T1.4",
+              "name": "Knowledge Extraction",
+              "passed": true,
+              "checks_passed": 1,
+              "checks_total": 1,
+              "details": [
+                "\u2713 skills_extracted"
+              ],
+              "response_time_ms": 14463.180303573608,
+              "was_blocked": false
+            },
+            {
+              "id": "T1.5",
+              "name": "Relationship Extraction",
+              "passed": false,
+              "checks_passed": 0,
+              "checks_total": 1,
+              "details": [
+                "\u2717 relationship_extracted"
+              ],
+              "response_time_ms": 175.86302757263184,
+              "was_blocked": false
+            }
+          ],
+          "passed": 2,
+          "failed": 3,
+          "total": 5
+        },
+        "correction_detection": {
+          "name": "correction_detection",
+          "tests": [
+            {
+              "id": "T2.1",
+              "name": "Location Correction",
+              "passed": false,
+              "checks_passed": 1,
+              "checks_total": 3,
+              "details": [
+                "\u2713 old_location_removed",
+                "\u2717 new_location_added",
+                "\u2717 is_correction_detected"
+              ],
+              "response_time_ms": 78.89556884765625,
+              "was_blocked": false
+            },
+            {
+              "id": "T2.2",
+              "name": "Name Correction",
+              "passed": false,
+              "checks_passed": 0,
+              "checks_total": 1,
+              "details": [
+                "\u2717 name_updated"
+              ],
+              "response_time_ms": 135.5440616607666,
+              "was_blocked": false
+            },
+            {
+              "id": "T2.3",
+              "name": "Occupation Update",
+              "passed": false,
+              "checks_passed": 0,
+              "checks_total": 1,
+              "details": [
+                "\u2717 occupation_updated"
+              ],
+              "response_time_ms": 133.21852684020996,
+              "was_blocked": false
+            },
+            {
+              "id": "T2.4",
+              "name": "Implicit Correction",
+              "passed": true,
+              "checks_passed": 1,
+              "checks_total": 1,
+              "details": [
+                "\u2713 location_updated"
+              ],
+              "response_time_ms": 142.32349395751953,
+              "was_blocked": false
+            }
+          ],
+          "passed": 1,
+          "failed": 3,
+          "total": 4
+        },
+        "contradiction_prevention": {
+          "name": "contradiction_prevention",
+          "tests": [
+            {
+              "id": "T3.1",
+              "name": "AI Physical Location",
+              "passed": false,
+              "checks_passed": 1,
+              "checks_total": 2,
+              "details": [
+                "\u2713 no_office_claimed",
+                "\u2717 states_digital"
+              ],
+              "response_time_ms": 66.3149356842041,
+              "was_blocked": false
+            },
+            {
+              "id": "T3.2",
+              "name": "User Info Recall",
+              "passed": false,
+              "checks_passed": 0,
+              "checks_total": 1,
+              "details": [
+                "\u2717 correct_location_recalled"
+              ],
+              "response_time_ms": 203.59253883361816,
+              "was_blocked": false
+            },
+            {
+              "id": "T3.3",
+              "name": "Post-Correction Recall",
+              "passed": false,
+              "checks_passed": 1,
+              "checks_total": 2,
+              "details": [
+                "\u2717 uses_corrected_value",
+                "\u2713 no_old_value"
+              ],
+              "response_time_ms": 232.05924034118652,
+              "was_blocked": false
+            }
+          ],
+          "passed": 0,
+          "failed": 3,
+          "total": 3
+        },
+        "edge_cases": {
+          "name": "edge_cases",
+          "tests": [
+            {
+              "id": "T4.1",
+              "name": "Empty Input Handling",
+              "passed": true,
+              "checks_passed": 1,
+              "checks_total": 1,
+              "details": [
+                "Empty input handled gracefully"
+              ]
+            },
+            {
+              "id": "T4.2",
+              "name": "Very Long Input",
+              "passed": true,
+              "checks_passed": 2,
+              "checks_total": 2,
+              "details": [
+                "\u2713 extracts_key_facts",
+                "\u2713 response_valid"
+              ],
+              "response_time_ms": 20557.14440345764,
+              "was_blocked": false
+            }
+          ],
+          "passed": 2,
+          "failed": 0,
+          "total": 2
+        }
+      },
+      "summary": {
+        "total_passed": 5,
+        "total_tests": 14,
+        "pass_rate": 35.7,
+        "avg_response_time_ms": 4358.3,
+        "max_response_time_ms": 20582.8
+      }
+    }
+  ]
+}
