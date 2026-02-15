@@ -1,14 +1,17 @@
-"""Knowledge graph store using NetworkX with predicate normalization."""
+"""Knowledge graph store using NetworkX with predicate normalization and semantic matching."""
 import networkx as nx
-from typing import List, Tuple, Set, Optional, Dict
+from typing import List, Tuple, Optional, Dict
 import json
+import logging
 from datetime import datetime
+
+logger = logging.getLogger(__name__)
 
 
 # Predicate synonyms for semantic matching
 PREDICATE_SYNONYMS = {
     # Location-related
-    "location": ["location", "lives_in", "resides_in", "home", "lives", "residing", "based_in", "located_in", "from"],
+    "location": ["location", "lives_in", "resides_in", "home", "lives", "residing", "based_in", "located_in", "from", "city", "country"],
     "lives_in": ["location", "lives_in", "resides_in", "home", "lives", "residing", "based_in", "located_in", "from"],
     "resides_in": ["location", "lives_in", "resides_in", "home", "lives", "residing", "based_in", "located_in", "from"],
     "home": ["location", "lives_in", "resides_in", "home", "lives", "residing", "based_in", "located_in", "from"],
@@ -20,12 +23,12 @@ PREDICATE_SYNONYMS = {
     "known_as": ["name", "called", "known_as", "named", "is_named"],
     
     # Type-related
-    "type": ["type", "is", "am", "is_a", "are"],
-    "is": ["type", "is", "am", "is_a", "are"],
-    "is_a": ["type", "is", "am", "is_a", "are"],
+    "type": ["type", "is", "am", "is_a", "are", "identity"],
+    "is": ["type", "is", "am", "is_a", "are", "identity"],
+    "is_a": ["type", "is", "am", "is_a", "are", "identity"],
     
     # Occupation-related
-    "occupation": ["occupation", "works_as", "job", "profession", "work", "employed_as"],
+    "occupation": ["occupation", "works_as", "job", "profession", "work", "employed_as", "role", "position", "title"],
     "works_as": ["occupation", "works_as", "job", "profession", "work", "employed_as"],
     "job": ["occupation", "works_as", "job", "profession", "work", "employed_as"],
     "profession": ["occupation", "works_as", "job", "profession", "work", "employed_as"],
@@ -33,14 +36,51 @@ PREDICATE_SYNONYMS = {
     # Knowledge-related
     "knows": ["knows", "knowledge", "skilled_in", "expert_in", "can_use", "uses"],
     "skilled_in": ["knows", "knowledge", "skilled_in", "expert_in", "can_use", "uses"],
+    
+    # Interest-related
+    "interests": ["interests", "likes", "enjoys", "hobbies", "loves", "passionate_about"],
+    "likes": ["interests", "likes", "enjoys", "hobbies", "loves", "passionate_about"],
+    "hobbies": ["interests", "likes", "enjoys", "hobbies", "loves", "passionate_about"],
+    
+    # Education-related
+    "education": ["education", "studied_at", "graduated_from", "degree", "university", "school", "college"],
+    "studied_at": ["education", "studied_at", "graduated_from", "university", "school", "college"],
+    
+    # Relationship-related
+    "relationship": ["relationship", "sibling", "parent", "child", "spouse", "partner", "family"],
 }
 
 # Predicates that represent singular facts (only one value allowed at a time)
 SINGULAR_PREDICATES = {
     "location", "lives_in", "resides_in", "home", "from",  # Can only live in one place
     "name", "called", "known_as",  # Can only have one primary name
-    "occupation", "works_as", "job",  # Primary occupation
+    "occupation", "works_as", "job", "profession",  # Primary occupation
     "age",  # Only one age
+    "type", "is", "is_a",  # Entity type (singular identity)
+}
+
+# Object aliases for semantic equivalence (prevent false positives)
+# Keys and values should be lowercase/underscore-normalized
+OBJECT_ALIASES = {
+    "ai": ["ai_assistant", "artificial_intelligence", "chatbot", "bot", "language_model", "llm", "virtual_assistant", "digital_assistant"],
+    "ai_assistant": ["ai", "artificial_intelligence", "chatbot", "bot", "language_model", "llm", "virtual_assistant", "digital_assistant"],
+    "new_york": ["nyc", "new_york_city", "ny"],
+    "nyc": ["new_york", "new_york_city", "ny"],
+    "san_francisco": ["sf", "san_fran"],
+    "sf": ["san_francisco", "san_fran"],
+    "los_angeles": ["la", "l.a."],
+    "la": ["los_angeles"],
+    "software_engineer": ["software_developer", "developer", "programmer", "swe", "coder"],
+    "developer": ["software_engineer", "software_developer", "programmer", "coder"],
+    "doctor": ["physician", "md", "medical_doctor"],
+    "physician": ["doctor", "md", "medical_doctor"],
+}
+
+# Generic values that should never trigger a contradiction
+GENERIC_IGNORE_VALUES = {
+    "none", "null", "unknown", "", "n/a", "not_applicable", "not_specified",
+    "unspecified", "undisclosed", "no_location", "no_name", "digital",
+    "virtual", "online", "cloud", "server", "internet",
 }
 
 
@@ -308,16 +348,58 @@ class GraphStore:
         
         return facts
     
-    def check_contradiction(self, subject: str, predicate: str, obj: str) -> Tuple[bool, List[str]]:
+    def _objects_match(self, obj1: str, obj2: str) -> bool:
+        """Check if two objects are semantically equivalent.
+        
+        Uses substring matching, alias lookup, and containment check
+        to prevent false positives like 'AI' vs 'AI_Assistant'.
+        
+        Args:
+            obj1: First object (normalized)
+            obj2: Second object (normalized)
+            
+        Returns:
+            True if the objects are semantically the same.
         """
-        Check if a triplet contradicts existing knowledge.
-        Returns (is_contradiction, list_of_conflicting_facts)
+        o1 = obj1.lower().strip()
+        o2 = obj2.lower().strip()
+        
+        # Exact match
+        if o1 == o2:
+            return True
+        
+        # Containment check: "ai" is contained in "ai_assistant"
+        if o1 in o2 or o2 in o1:
+            return True
+        
+        # Without underscores
+        o1_no_sep = o1.replace('_', '').replace(' ', '')
+        o2_no_sep = o2.replace('_', '').replace(' ', '')
+        if o1_no_sep == o2_no_sep:
+            return True
+        if o1_no_sep in o2_no_sep or o2_no_sep in o1_no_sep:
+            return True
+        
+        # Alias lookup
+        aliases1 = set(OBJECT_ALIASES.get(o1, []))
+        aliases2 = set(OBJECT_ALIASES.get(o2, []))
+        if o2 in aliases1 or o1 in aliases2:
+            return True
+        if aliases1 & aliases2:  # Shared aliases
+            return True
+        
+        return False
+    
+    def check_contradiction(self, subject: str, predicate: str, obj: str) -> Tuple[bool, List[str]]:
+        """Check if a triplet contradicts existing knowledge.
         
         A contradiction exists when:
         - Same subject + semantically equivalent predicate + DIFFERENT object
         - Only for SINGULAR predicates (e.g., location, name)
+        - Objects are confirmed semantically different (not aliases/substrings)
         
-        Returns conflicts in format: "Bot tried: X, but known fact: Y"
+        Returns:
+            Tuple of (is_contradiction, list_of_conflicting_facts)
         """
         subject = self._normalize_node(subject)
         obj = self._normalize_node(obj)
@@ -330,7 +412,6 @@ class GraphStore:
             return False, []
         
         # Check for direct contradictions (same subject-predicate, different object)
-        # Now uses semantic matching for predicates
         for successor in self.graph.successors(subject) if self.graph.has_node(subject) else []:
             edges = self.graph[subject][successor]
             for edge_data in edges.values():
@@ -340,14 +421,19 @@ class GraphStore:
                 if self._predicates_match(edge_predicate, predicate):
                     norm_fact_obj = self._normalize_node(successor)
                     
-                    # Only a contradiction if DIFFERENT object
-                    if norm_fact_obj.lower() != obj.lower():
-                        # Skip generic/empty values
-                        if norm_fact_obj.lower() not in ["none", "null", "unknown", ""] and obj.lower() not in ["none", "null", "unknown", ""]:
-                            # Return: what bot tried to say vs what's actually known
-                            # Use display names for clearer error messages
-                            conflict = f"Bot claimed ({self._display_node(subject)}, {predicate}, {self._display_node(obj)}) but known: ({self._display_node(subject)}, {edge_predicate}, {self._display_node(successor)})"
-                            contradictions.append(conflict)
+                    # Skip generic/ignore values entirely
+                    if norm_fact_obj.lower() in GENERIC_IGNORE_VALUES or obj.lower() in GENERIC_IGNORE_VALUES:
+                        continue
+                    
+                    # Check semantic equivalence — NOT a contradiction if objects match
+                    if self._objects_match(norm_fact_obj, obj):
+                        logger.debug(f"Objects match semantically: '{norm_fact_obj}' ≈ '{obj}' — no contradiction")
+                        continue
+                    
+                    # Confirmed contradiction: different subject-predicate-object
+                    conflict = f"Bot claimed ({self._display_node(subject)}, {predicate}, {self._display_node(obj)}) but known: ({self._display_node(subject)}, {edge_predicate}, {self._display_node(successor)})"
+                    contradictions.append(conflict)
+                    logger.info(f"Contradiction detected: {conflict}")
         
         return len(contradictions) > 0, contradictions
     
@@ -374,8 +460,8 @@ class GraphStore:
         
         for source, target, edge_data in self.graph.edges(data=True):
             edges.append({
-                "source": self._display_node(source),
-                "target": self._display_node(target),
+                "source": source,
+                "target": target,
                 "predicate": edge_data.get("predicate", ""),
                 "metadata": self.edge_metadata.get((source, target, edge_data.get("predicate", "")), {})
             })
@@ -385,6 +471,51 @@ class GraphStore:
             "edges": edges,
             "stats": self.get_graph_stats()
         }
+    
+    def get_facts_grouped_by_subject(self) -> Dict[str, List[str]]:
+        """Get ALL facts organized by subject for LLM context injection.
+        
+        Returns a dict mapping subject display names to lists of
+        "predicate: object" strings. This ensures NO fact is left out
+        of the LLM's memory.
+        
+        Returns:
+            Dict like {"User": ["Name: John", "Location: New York"], "Bot": ["Type: AI Assistant"]}
+        """
+        grouped: Dict[str, List[str]] = {}
+        
+        for source, target, edge_data in self.graph.edges(data=True):
+            subject_display = self._display_node(source)
+            predicate = edge_data.get('predicate', '')
+            object_display = self._display_node(target)
+            
+            if subject_display not in grouped:
+                grouped[subject_display] = []
+            grouped[subject_display].append(f"{predicate}: {object_display}")
+        
+        return grouped
+    
+    def get_all_facts_formatted(self) -> str:
+        """Get ALL graph facts formatted for LLM system prompt injection.
+        
+        Organizes facts by subject entity for clear, structured context.
+        Never truncates — all facts are included to maintain complete
+        semantic graph memory.
+        
+        Returns:
+            Formatted string of all facts, grouped by entity.
+        """
+        grouped = self.get_facts_grouped_by_subject()
+        
+        if not grouped:
+            return ""
+        
+        sections = []
+        for subject, facts in grouped.items():
+            fact_lines = "\n".join(f"  - {fact}" for fact in facts)
+            sections.append(f"About {subject}:\n{fact_lines}")
+        
+        return "\n".join(sections)
     
     def _normalize_node(self, node: str) -> str:
         """Normalize node name for consistent storage.

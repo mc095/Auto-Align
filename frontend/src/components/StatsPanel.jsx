@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { BarChart3, AlertTriangle, CheckCircle2, Network, Shield, Database, GitBranch, Trash2, RefreshCw, Settings, ChevronDown, Loader2 } from 'lucide-react'
+import { BarChart3, AlertTriangle, CheckCircle2, Network, Shield, Database, GitBranch, Trash2, RefreshCw, Settings, ChevronDown, Loader2, Target, Crosshair, Activity } from 'lucide-react'
 import ContradictionChart from './ContradictionChart'
 
 const API_URL = 'http://localhost:8000'
@@ -52,6 +52,15 @@ function StatsPanel({ stats, graphStats, onClearGraph }) {
 
   // History for chart
   const history = stats?.history || []
+
+  // Detection quality metrics (from auditor)
+  const precision = stats?.precision ?? 100
+  const recall = stats?.recall ?? 100
+  const f1Score = stats?.f1_score ?? 0
+  const falsePositiveRate = stats?.false_positive_rate ?? 0
+  const verifiedContradictions = stats?.verified_contradictions ?? 0
+  const falsePositives = stats?.false_positives ?? 0
+  const trueNegatives = stats?.true_negatives ?? 0
 
   // Calculate checks per minute
   useEffect(() => {
@@ -187,6 +196,42 @@ function StatsPanel({ stats, graphStats, onClearGraph }) {
           />
         </div>
 
+        {/* Detection Quality Metrics */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <MetricCard
+            title="Precision"
+            value={precision}
+            unit="%"
+            icon={Target}
+            color="green"
+            description="Correctly blocked"
+          />
+          <MetricCard
+            title="Recall"
+            value={recall}
+            unit="%"
+            icon={Crosshair}
+            color="cyan"
+            description="Caught contradictions"
+          />
+          <MetricCard
+            title="F1 Score"
+            value={f1Score}
+            unit="%"
+            icon={Activity}
+            color="violet"
+            description="Detection balance"
+          />
+          <MetricCard
+            title="False Positive Rate"
+            value={falsePositiveRate}
+            unit="%"
+            icon={AlertTriangle}
+            color="amber"
+            description="Wrongly blocked"
+          />
+        </div>
+
         {/* Two Column Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {/* Chart */}
@@ -242,6 +287,34 @@ function StatsPanel({ stats, graphStats, onClearGraph }) {
                   <GitBranch size={18} className="mx-auto text-cyan-400 mb-1" />
                   <p className="text-lg font-bold text-white">{edgeCount}</p>
                   <p className="text-xs text-gray-500">Relations</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Detection Breakdown */}
+            <div className="mt-4 pt-4 border-t border-white/5">
+              <h4 className="text-xs font-medium text-gray-500 mb-3">Detection Quality</h4>
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <div className="w-2 h-2 rounded-full bg-green-500" />
+                    <span className="text-xs text-gray-400">Verified Blocks</span>
+                  </div>
+                  <span className="text-xs font-medium text-white">{verifiedContradictions}</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <div className="w-2 h-2 rounded-full bg-amber-500" />
+                    <span className="text-xs text-gray-400">False Positives Caught</span>
+                  </div>
+                  <span className="text-xs font-medium text-white">{falsePositives}</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <div className="w-2 h-2 rounded-full bg-blue-500" />
+                    <span className="text-xs text-gray-400">True Negatives</span>
+                  </div>
+                  <span className="text-xs font-medium text-white">{trueNegatives}</span>
                 </div>
               </div>
             </div>

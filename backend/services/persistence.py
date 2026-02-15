@@ -1,6 +1,5 @@
 """Persistence service for saving and loading conversations."""
 import json
-import os
 from typing import List, Dict, Optional
 from datetime import datetime
 from pathlib import Path

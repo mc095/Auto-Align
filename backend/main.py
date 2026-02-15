@@ -1,21 +1,21 @@
 """Main FastAPI application."""
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Depends, Query
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Query
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
+
 from typing import List, Dict, Optional
 import json
 import logging
 import traceback
-import asyncio
+
 from services.graph_store import GraphStore
 from services.auditor import LogicalAuditor
 from services.extraction_agent import ExtractionAgent
 from services.llm_service import LLMService
 from config import settings
 from routes import auth_router, session_router
-from database import init_db, get_db, SessionLocal
-from auth import decode_token, get_user_by_id
-from models import ChatSession, Message, KnowledgeNode, KnowledgeEdge
+from database import init_db, SessionLocal
+from auth import decode_token
+from models import ChatSession, Message
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -199,25 +199,34 @@ async def websocket_endpoint(
                         user_message, conversations[connection_id]
                     )
                     
-                    # Step 2: NOW get updated knowledge graph facts for the system prompt
-                    graph_data = graph_store.get_graph_data()
-                    known_facts = []
-                    for edge in graph_data.get("edges", []):
-                        known_facts.append(f"- {edge['source']} {edge['predicate']} {edge['target']}")
+                    # Step 2: NOW get ALL updated knowledge graph facts for the system prompt
+                    # CRITICAL: Inject ALL facts — no truncation — this IS the semantic graph memory
+                    all_facts_formatted = graph_store.get_all_facts_formatted()
                     
                     facts_context = ""
-                    if known_facts:
-                        facts_context = "\n\nKNOWN FACTS FROM CONVERSATION:\n" + "\n".join(known_facts[-20:])
-                        facts_context += "\n\nIMPORTANT: Use these facts to answer questions accurately. Always refer to these facts when asked about the user or bot."
+                    if all_facts_formatted:
+                        facts_context = f"\n\n=== THINGS YOU KNOW (from this conversation) ===\n{all_facts_formatted}\n=== END ===\n"
                     
                     conversation_context = "\n".join([
                         f"{msg['role']}: {msg['content']}" 
                         for msg in conversations[connection_id][-10:]
                     ])
                     
-                    system_prompt = f"""You are a helpful AI assistant. 
-IMPORTANT: Keep responses SHORT and CONCISE (2-3 sentences max). 
-Be direct. No fluff. Save tokens. Only elaborate if specifically asked.
+                    system_prompt = f"""You are a warm, friendly AI assistant having a natural conversation.
+
+PERSONALITY:
+- Be conversational, warm, and genuinely interested in the person you're talking to.
+- Respond like a thoughtful human friend would — with empathy, humor, and natural flow.
+- Keep responses concise (2-3 sentences) unless the user asks for detail.
+- Use casual, natural language. Avoid robotic or formal phrasing.
+
+MEMORY RULES:
+- You have memory of facts from this conversation (listed below).
+- Use these facts SILENTLY to stay consistent — weave them naturally into conversation.
+- NEVER announce that you "stored" or "remember" facts. NEVER say things like "You're already in my memory" or "I have that in my knowledge graph."
+- If someone introduces themselves and you already know their name, just greet them naturally (e.g., "Hey Tony! What's up?" or "Good to see you again, Tony!").
+- If asked a question whose answer is in your memory, just answer naturally without mentioning your memory system.
+- NEVER contradict facts you know. They are ground truth.
 {facts_context}"""
                     
                     # Step 3: Generate response with UPDATED facts

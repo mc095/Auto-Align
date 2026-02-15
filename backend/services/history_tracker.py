@@ -1,7 +1,6 @@
 """Tracks historical metrics for analytics."""
 from typing import List, Dict, Optional
 from datetime import datetime
-import json
 
 
 class HistoryTracker:

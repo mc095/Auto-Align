@@ -1,8 +1,11 @@
 """Agent for extracting knowledge triplets from conversation with correction detection."""
-from typing import List, Dict, Tuple, Optional
+from typing import List, Dict, Tuple
 import json
 import re
+import logging
 from services.llm_service import LLMService
+
+logger = logging.getLogger(__name__)
 
 
 # Correction indicator patterns - comprehensive list
@@ -131,7 +134,7 @@ Return ONLY the JSON array, no other text:"""
             triplets = self._parse_triplets(response)
             return triplets
         except Exception as e:
-            print(f"Error extracting triplets: {e}")
+            logger.error(f"Error extracting triplets: {e}")
             return []
     
     def _build_context(self, conversation_history: List[Dict]) -> str:
@@ -175,7 +178,7 @@ Return ONLY the JSON array, no other text:"""
         # First, try simple pattern-based extraction
         simple_facts = self._extract_simple_patterns(user_message)
         if simple_facts:
-            print(f"[EXTRACT] Pattern-based: {simple_facts}")
+            logger.info(f"Pattern-based extraction: {simple_facts}")
             return simple_facts
         
         # Fall back to LLM extraction
@@ -194,10 +197,10 @@ If no facts, return: []"""
         try:
             response = await self.llm_service.generate(extraction_prompt)
             triplets = self._parse_triplets(response)
-            print(f"[EXTRACT] LLM: {triplets}")
+            logger.info(f"LLM extraction: {triplets}")
             return triplets
         except Exception as e:
-            print(f"Error extracting from user message: {e}")
+            logger.error(f"Error extracting from user message: {e}")
             return simple_facts  # Return pattern-based as fallback
     
     def _extract_simple_patterns(self, message: str) -> List[Tuple[str, str, str]]:
@@ -224,7 +227,7 @@ If no facts, return: []"""
                 # Filter out common non-name words
                 if name.lower() not in ['a', 'an', 'the', 'and', 'from', 'in', 'at', 'just', 'here', 'doing', 'so', 'very', 'really', 'not', 'going', 'wrong', 'right', 'correct']:
                     facts.append((default_subject, "Name", name.title()))
-                    print(f"[PATTERN] Name extracted for {default_subject}: {name.title()}")
+                    logger.info(f"Pattern: Name for {default_subject}: {name.title()}")
                     break
         
         # Location patterns with subject disambiguation
@@ -254,7 +257,7 @@ If no facts, return: []"""
                 if location.lower() not in invalid_locations and len(location) > 1:
                     formatted_location = location.title().replace(' ', '_')
                     facts.append((subject, "Location", formatted_location))
-                    print(f"[PATTERN] Location extracted for {subject}: {formatted_location}")
+                    logger.info(f"Pattern: Location for {subject}: {formatted_location}")
                     break
         
         # Occupation patterns with subject disambiguation
@@ -274,7 +277,7 @@ If no facts, return: []"""
                 if len(occupation) > 2 and occupation.lower() not in ['bit', 'lot', 'fan', 'ai', 'bot']:
                     formatted_occ = occupation.title().replace(' ', '_')
                     facts.append((subject, "Occupation", formatted_occ))
-                    print(f"[PATTERN] Occupation extracted for {subject}: {formatted_occ}")
+                    logger.info(f"Pattern: Occupation for {subject}: {formatted_occ}")
                     break
         
         # Age pattern with subject disambiguation
@@ -288,10 +291,55 @@ If no facts, return: []"""
             if match:
                 age = match.group(1)
                 facts.append((subject, "Age", age))
-                print(f"[PATTERN] Age extracted for {subject}: {age}")
+                logger.info(f"Pattern: Age for {subject}: {age}")
                 break
         
-        print(f"[PATTERN] Total extracted: {facts}")
+        # Interest/hobby patterns
+        interest_patterns = [
+            (r"i\s+(?:love|enjoy|like)\s+([\w\s]+?)(?:\.|,|!|\?|and|$)", "User"),
+            (r"i'?m?\s+(?:passionate about|into|a fan of)\s+([\w\s]+?)(?:\.|,|!|\?|$)", "User"),
+            (r"my\s+(?:hobbies?|interests?)\s+(?:is|are|include)\s+([\w\s]+?)(?:\.|,|!|\?|$)", "User"),
+        ]
+        for pattern, subject in interest_patterns:
+            match = re.search(pattern, message, re.IGNORECASE)
+            if match:
+                interest = match.group(1).strip()
+                if len(interest) > 2 and interest.lower() not in ['it', 'that', 'this', 'the', 'to', 'a']:
+                    formatted_interest = interest.title().replace(' ', '_')
+                    facts.append((subject, "Interests", formatted_interest))
+                    logger.info(f"Pattern: Interest for {subject}: {formatted_interest}")
+                    break
+        
+        # Education patterns
+        education_patterns = [
+            (r"i\s+(?:studied|graduated)\s+(?:at|from)\s+([\w\s]+?)(?:\.|,|!|\?|$)", "User"),
+            (r"i\s+(?:go|went)\s+to\s+([\w\s]+?)(?:\s+(?:university|college|school))?(?:\.|,|!|\?|$)", "User"),
+            (r"i\s+have a\s+([\w\s]+?)\s+degree", "User"),
+        ]
+        for pattern, subject in education_patterns:
+            match = re.search(pattern, message, re.IGNORECASE)
+            if match:
+                education = match.group(1).strip()
+                if len(education) > 2:
+                    formatted_edu = education.title().replace(' ', '_')
+                    facts.append((subject, "Education", formatted_edu))
+                    logger.info(f"Pattern: Education for {subject}: {formatted_edu}")
+                    break
+        
+        # Relationship patterns
+        relationship_patterns = [
+            (r"my\s+(brother|sister|father|mother|dad|mom|husband|wife|partner|spouse|son|daughter)(?:\s+is|'s name is)?\s+(\w+)", "User"),
+        ]
+        for pattern, subject in relationship_patterns:
+            match = re.search(pattern, message, re.IGNORECASE)
+            if match:
+                relation = match.group(1).strip().title()
+                rel_name = match.group(2).strip().title()
+                facts.append((subject, relation, rel_name))
+                logger.info(f"Pattern: Relationship for {subject}: {relation} = {rel_name}")
+                break
+        
+        logger.debug(f"Total pattern-extracted facts: {facts}")
         return facts
 
     async def extract_with_corrections(

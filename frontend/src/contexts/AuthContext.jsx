@@ -1,107 +1,113 @@
-import React, { createContext, useContext, useState, useEffect } from 'react'
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react'
 
 const API_URL = 'http://localhost:8000'
 
 const AuthContext = createContext(null)
 
+export function useAuth() {
+    const ctx = useContext(AuthContext)
+    if (!ctx) {
+        throw new Error('useAuth must be used within an AuthProvider')
+    }
+    return ctx
+}
+
 export function AuthProvider({ children }) {
     const [user, setUser] = useState(null)
-    const [token, setToken] = useState(localStorage.getItem('token'))
+    const [token, setToken] = useState(() => localStorage.getItem('auth_token'))
     const [loading, setLoading] = useState(true)
 
+    const isAuthenticated = !!user
+
+    // Check current auth status on mount / token change
     useEffect(() => {
-        if (token) {
-            fetchUser()
-        } else {
+        if (!token) {
             setLoading(false)
+            return
         }
+
+        const checkAuth = async () => {
+            try {
+                const res = await fetch(`${API_URL}/api/auth/me`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                })
+                if (res.ok) {
+                    const data = await res.json()
+                    setUser(data)
+                } else {
+                    // Token expired or invalid
+                    localStorage.removeItem('auth_token')
+                    setToken(null)
+                    setUser(null)
+                }
+            } catch {
+                console.error('Auth check failed')
+            } finally {
+                setLoading(false)
+            }
+        }
+
+        checkAuth()
+    }, [token])
+
+    const login = useCallback(async (email, password) => {
+        const res = await fetch(`${API_URL}/api/auth/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
+        })
+
+        if (!res.ok) {
+            const err = await res.json().catch(() => ({}))
+            throw new Error(err.detail || 'Login failed')
+        }
+
+        const data = await res.json()
+        localStorage.setItem('auth_token', data.access_token)
+        setToken(data.access_token)
+        setUser(data.user)
     }, [])
 
-    const fetchUser = async () => {
-        try {
-            const response = await fetch(`${API_URL}/api/auth/me`, {
-                headers: {
-                    'Authorization': `Bearer ${token}`
-                },
-                credentials: 'include'
-            })
-            if (response.ok) {
-                const userData = await response.json()
-                setUser(userData)
-            } else {
-                localStorage.removeItem('token')
-                setToken(null)
-                setUser(null)
-            }
-        } catch (error) {
-            console.error('Error fetching user:', error)
-        } finally {
-            setLoading(false)
-        }
-    }
-
-    const login = async (email, password) => {
-        const response = await fetch(`${API_URL}/api/auth/login`, {
+    const register = useCallback(async (name, email, password) => {
+        const res = await fetch(`${API_URL}/api/auth/register`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email, password }),
-            credentials: 'include'
+            body: JSON.stringify({ name, email, password })
         })
 
-        if (!response.ok) {
-            const error = await response.json()
-            throw new Error(error.detail || 'Login failed')
+        if (!res.ok) {
+            const err = await res.json().catch(() => ({}))
+            throw new Error(err.detail || 'Registration failed')
         }
 
-        const data = await response.json()
-        localStorage.setItem('token', data.access_token)
+        const data = await res.json()
+        localStorage.setItem('auth_token', data.access_token)
         setToken(data.access_token)
         setUser(data.user)
-        return data
-    }
+    }, [])
 
-    const register = async (name, email, password) => {
-        const response = await fetch(`${API_URL}/api/auth/register`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name, email, password }),
-            credentials: 'include'
-        })
-
-        if (!response.ok) {
-            const error = await response.json()
-            throw new Error(error.detail || 'Registration failed')
-        }
-
-        const data = await response.json()
-        localStorage.setItem('token', data.access_token)
-        setToken(data.access_token)
-        setUser(data.user)
-        return data
-    }
-
-    const logout = async () => {
+    const logout = useCallback(async () => {
         try {
             await fetch(`${API_URL}/api/auth/logout`, {
                 method: 'POST',
-                credentials: 'include'
+                headers: { 'Authorization': `Bearer ${token}` }
             })
-        } catch (error) {
-            console.error('Logout error:', error)
+        } catch {
+            // Logout endpoint failed, still clear local state
         }
-        localStorage.removeItem('token')
+        localStorage.removeItem('auth_token')
         setToken(null)
         setUser(null)
-    }
+    }, [token])
 
     const value = {
         user,
         token,
         loading,
+        isAuthenticated,
         login,
         register,
-        logout,
-        isAuthenticated: !!user
+        logout
     }
 
     return (
@@ -109,14 +115,6 @@ export function AuthProvider({ children }) {
             {children}
         </AuthContext.Provider>
     )
-}
-
-export function useAuth() {
-    const context = useContext(AuthContext)
-    if (!context) {
-        throw new Error('useAuth must be used within an AuthProvider')
-    }
-    return context
 }
 
 export default AuthContext
